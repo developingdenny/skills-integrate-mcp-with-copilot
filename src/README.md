@@ -1,50 +1,59 @@
 # Mergington High School Activities API
 
-A super simple FastAPI application that allows students to view and sign up for extracurricular activities.
+A FastAPI application that allows students and staff to view and manage extracurricular activities with role-based authentication.
 
 ## Features
 
 - View all available extracurricular activities
-- Sign up for activities
+- Login/logout authentication
+- Role-based access control (`admin`, `staff`, `student`)
+- Enrollment management with role restrictions:
+  - `admin`/`staff` can sign up or unregister any student
+  - `student` can only sign up or unregister their own email
+- Activity management endpoints for `admin`/`staff` (create/update)
 
 ## Getting Started
 
-1. Install the dependencies:
+1. Install dependencies:
 
-   ```
-   pip install fastapi uvicorn
+   ```bash
+   pip install -r ../requirements.txt
    ```
 
 2. Run the application:
 
-   ```
-   python app.py
+   ```bash
+   uvicorn app:app --reload
    ```
 
 3. Open your browser and go to:
-   - API documentation: http://localhost:8000/docs
-   - Alternative documentation: http://localhost:8000/redoc
+
+- API documentation: http://localhost:8000/docs
+- Alternative documentation: http://localhost:8000/redoc
+
+## Demo Users
+
+- `admin` / `admin123` (role: `admin`)
+- `staff` / `staff123` (role: `staff`)
+- `emma` / `student123` (role: `student`, email `emma@mergington.edu`)
+- `olivia` / `student123` (role: `student`, email `olivia@mergington.edu`)
 
 ## API Endpoints
 
-| Method | Endpoint                                                          | Description                                                         |
-| ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| GET    | `/activities`                                                     | Get all activities with their details and current participant count |
-| POST   | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up for an activity                                             |
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| POST | `/auth/login` | Login with username/password and receive a bearer token |
+| POST | `/auth/logout` | Logout the current authenticated session |
+| GET | `/auth/me` | Return the current authenticated user |
+| GET | `/activities` | Get all activities with participant details |
+| POST | `/activities` | Create a new activity (`admin`/`staff` only) |
+| PUT | `/activities/{activity_name}` | Update an activity (`admin`/`staff` only) |
+| POST | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up a student (role rules enforced) |
+| DELETE | `/activities/{activity_name}/unregister?email=student@mergington.edu` | Unregister a student (role rules enforced) |
 
-## Data Model
+## Notes
 
-The application uses a simple data model with meaningful identifiers:
-
-1. **Activities** - Uses activity name as identifier:
-
-   - Description
-   - Schedule
-   - Maximum number of participants allowed
-   - List of student emails who are signed up
-
-2. **Students** - Uses email as identifier:
-   - Name
-   - Grade level
-
-All data is stored in memory, which means data will be reset when the server restarts.
+- Protected endpoints require `Authorization: Bearer <token>`.
+- Unauthorized access returns `401`.
+- Authenticated users without required permissions receive `403`.
+- All data remains in-memory and resets when the server restarts.
